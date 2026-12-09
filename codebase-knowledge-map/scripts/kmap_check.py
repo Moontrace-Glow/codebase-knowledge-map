@@ -254,6 +254,10 @@ def run_selftest(fixtures_dir=None):
         raise KmapError("E-FIXTURES-MISSING", f"找不到用例清单：{manifest_path}",
                         "确认 --fixtures 指向含 manifest.json 的目录", EXIT_DATA)
     manifest = load_json(manifest_path, "manifest")
+    profile_path = fx / "profile.json"
+    if not profile_path.exists():
+        raise KmapError("E-FIXTURES-PROFILE", f"找不到自测档案：{profile_path}",
+                        "补写 tests/fixtures/profile.json（仅自测用，非运行时默认档案）", EXIT_DATA)
     cases = manifest.get("cases")
     if not isinstance(cases, list) or not cases:
         raise KmapError("E-FIXTURES-SCHEMA", f"{manifest_path} 的 cases 为空或不是数组",
@@ -314,7 +318,7 @@ def run_selftest(fixtures_dir=None):
 
                 exit_code, report = run_check(
                     pack_dst, project_root,
-                    only=case.get("only"), profile=None)
+                    only=case.get("only"), profile=str(profile_path))
                 codes = [e["code"] for e in report["errors"]]
                 row["actual_exit"] = exit_code
                 row["actual_codes"] = sorted(set(codes))

@@ -99,6 +99,7 @@ author: anonymous
 | `scripts/kmap_check.py` | `check` / `selftest` 子命令（全量验收 + 负例自测） |
 | `tests/fixtures/manifest.json` | 自测用例清单，每个用例显式声明 `project` 项目根 |
 | `tests/fixtures/negative-cases.json` | 负例的定点破坏定义（不占 md 文档预算） |
+| `tests/fixtures/profile.json` | 自测专用档案（通用课程名），非运行时默认档案 |
 
 ## 注意事项
 

@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "student",
+  "completed_courses": ["Python", "面向对象", "数据结构与算法"],
+  "tech_stack": []
+}

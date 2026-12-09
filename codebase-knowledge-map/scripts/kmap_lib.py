@@ -13,6 +13,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPT_DIR.parent
 ASSETS_DIR = SKILL_ROOT / "assets"
+# 内置档案已移除；该常量仅作哨兵，用于区分「未传 --profile」与「传了但路径错误」
 DEFAULT_PROFILE_PATH = ASSETS_DIR / "background-profile.json"
 
 # ---- 退出码（与蓝图第五章表格逐一对应） ----

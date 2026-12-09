@@ -24,6 +24,8 @@
 
 `completed_courses` / `tech_stack` 的长度与内容不设默认值；不得要求固定项数，也不得用示例课程名代替用户答案。
 
+例外：`tests/fixtures/profile.json` 仅为自测夹具，用通用课程名验证白名单校验逻辑，不作为运行时默认档案。
+
 ## schema
 
 | 字段 | 必需 | 说明 |
