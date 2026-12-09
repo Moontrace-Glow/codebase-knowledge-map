@@ -4,7 +4,7 @@ description: "Convert a local multi-file code project into a structured knowledg
 description_zh: "把本地多文件代码项目转化为结构化知识包：项目总览、按模块组织的知识卡片、含先修顺序与重点难点的学习路径、机器可读索引 JSON。触发：用户指向一个可读的本地多文件项目目录，要求梳理整体框架、要一份上手地图、整理成可复习的知识卡片，或问先补哪些空白。不触发：局部代码讲解或修 bug、写 README 或接口文档、代码审查与安全审计、性能优化与重构、通用接口或概念问答、单纯统计文件数或行数、目标是单个文件。"
 description_en: "Convert a local multi-file code project into a structured knowledge pack: project overview, per-module knowledge cards, a learning path with prerequisites plus a key-difficulty list, and a machine-readable index JSON. Trigger when the user points at a readable local multi-file project directory and asks to understand its overall framework, get an onboarding map, turn it into reviewable knowledge cards, or asks which gaps to fill first. Do not trigger for: explaining or fixing a code snippet, writing README or API docs, code review or security audit, performance tuning or refactoring, generic API or concept Q&A, plain file or LOC counting, or a single-file target."
 version: 1.0.0
-author: 同志
+author: anonymous
 ---
 
 # 项目代码知识化
@@ -20,7 +20,7 @@ author: 同志
 - 「帮我把这个项目梳理一下，我想快速搞懂它的整体框架」
 - 「我要接手这个仓库，先看什么？给我一份上手地图」
 - 「把项目里的知识点整理成知识卡片，方便我以后复习」
-- 「结合我大二学过的课程，告诉我学这个项目要先补哪些空白」
+- 「结合我学过的课程，告诉我学这个项目要先补哪些空白」
 - 「生成这个项目的知识包 / 学习路径 / 项目总览文档」
 - 用户指向一个本地目录并表达「理解 / 梳理 / 学习 / 知识化 / 上手」意图
 
@@ -41,6 +41,23 @@ author: 同志
 
 **混合请求**（「先修 bug，再整理项目」）：只承担知识包部分，并在输出中显式声明其余部分不在本技能范围；同时提示知识包应基于稳定代码状态生成，建议先完成代码改动，否则知识包会立即过期。一次请求内不把代码修改建议混进知识包正文。
 
+## 背景档案（触发后先询问）
+
+技能包**不内置任何用户背景**，也不存在默认档案。触发后、落盘任何产出物之前，先向用户询问背景档案；未获得前不得从上一次会话或技能包示例推断，也不得填入占位值冒充已知信息。
+
+询问项（一次问清，不重复问已知信息）：
+
+1. 用户类型：学生 / 工程师。用户已明确声明的不再问。
+2. 学生：已修课程名列表；可附学校 / 专业 / 年级，仅作可读元信息，不参与校验。工程师：已掌握技术栈列表。
+3. 用户拒绝提供或答「不知道」时不再追问；按缺字段路径处理，学习路径相关行写「未提供」并说明影响范围。
+
+获得后：
+
+- 组装 JSON：`{"schema_version":"1.0.0","kind":"student|engineer","completed_courses":[...],"tech_stack":[...]}`，可选附带 `school` / `major` / `grade`。列表长度与内容完全由用户当场提供，不设默认值，也不要求固定项数。
+- 写入系统临时目录下的 JSON 文件（**不得**写进技能包、目标项目或知识包），仅用于本轮 `--profile`；`index` 与 `check` 传同一路径。
+- 本轮 `check` 通过并交付后删除该临时文件。后续若用户要求重新校验，重新询问，不复用旧答案。
+- 临时档案不进入 `index.json` / `facts/*.json`：索引只记录来源标签 `user`，不记录路径。
+
 ## 工作流程
 
 七步，每步写明读什么、产出什么、失败怎么办。
@@ -49,9 +66,9 @@ author: 同志
 2. **采集事实**：读目标项目目录（只读），运行 `scripts/kmap.py scan`、`deps`、`entries` 三个子命令，并在写入前与用户确认输出目录。产出：`<知识包>/facts/facts-tree.json`、facts-deps.json、facts-entries.json。失败怎么办：参数错（exit 2）按提示改参数；项目为空或无源码（exit 3）回到第 1 步；输出目录非空且未加 `--overwrite` 时脚本会列出现有内容并拒绝写入，此时换空目录或显式加 `--overwrite`。
 3. **读取事实与抽读源码**：读三份事实 JSON，并按需抽读目标项目中的真实文件（facts-tree.json 的 `tree` 列出全部相对路径）。产出：头脑中的模块候选与入口候选，不落盘。失败怎么办：缺某份事实 JSON 时补跑对应子命令，不要凭印象填内容。
 4. **写总览与卡片**：读三份事实 JSON 与抽读到的源码，按 `references/output-contract.md` 的格式契约写 overview.md 与 `cards/<模块slug>/NN-<概念slug>.md`。产出：总览一份 + 每模块 3 至 10 张卡片（卡片总数不超过 60）。失败怎么办：写完后立刻用 `scripts/kmap.py check <知识包> --project <项目根> --only overview,cards` 自查，按报错里的「期望标题 / 实际标题」修正；小节标题必须逐字符等于契约。
-5. **写学习路径**：读已落盘的卡片集合与背景档案（`scripts/kmap.py profile` 输出的 `courses` / `missing_fields`），写 learning-path.md。产出：学习顺序（先修项须排在更早的序号）+ 重点难点清单 + 必要的差异说明。失败怎么办：档案缺字段时相关项写「未提供」并说明影响范围，不得套用默认值；拓扑成环时 `check` 会报出环上节点，需打断环上任一先修关系。
-6. **装配索引**：运行 `scripts/kmap.py index <知识包>`。产出：index.json。失败怎么办：引用闭包悬空或集合不一致时脚本拒绝写索引并打印每条 fix，按 fix 修正 md 后重跑；已有 index.json 损坏时脚本报错不覆盖，需删除后重跑。
-7. **全量验收**：运行 `scripts/kmap.py check <知识包> --project <项目根>`。产出：stdout 人读报告 + `<知识包>/check-report.json`。失败怎么办：exit 1 表示存在 error 级条目，逐条按 `fix` 修正后重跑；exit 3 表示目标项目不可用，回到第 1 步。只有 exit 0 才可交付。
+5. **写学习路径**：读已落盘的卡片集合与上一节询问得到的临时档案（`scripts/kmap.py profile --profile <临时档案>` 输出的 `courses` / `missing_fields`），写 learning-path.md。产出：学习顺序（先修项须排在更早的序号）+ 重点难点清单 + 必要的差异说明。失败怎么办：档案缺字段时相关项写「未提供」并说明影响范围，不得套用默认值；拓扑成环时 `check` 会报出环上节点，需打断环上任一先修关系。
+6. **装配索引**：运行 `scripts/kmap.py index <知识包> --profile <临时档案>`。产出：index.json。失败怎么办：引用闭包悬空或集合不一致时脚本拒绝写索引并打印每条 fix，按 fix 修正 md 后重跑；已有 index.json 损坏时脚本报错不覆盖，需删除后重跑。
+7. **全量验收**：运行 `scripts/kmap.py check <知识包> --project <项目根> --profile <临时档案>`。产出：stdout 人读报告 + `<知识包>/check-report.json`。失败怎么办：exit 1 表示存在 error 级条目，逐条按 `fix` 修正后重跑；exit 3 表示目标项目不可用，回到第 1 步。只有 exit 0 才可交付。
 
 ## 输出规范
 
@@ -72,7 +89,6 @@ author: 同志
 
 | 路径 | 用途 |
 |------|------|
-| `assets/background-profile.json` | 默认背景档案（11 门已修课程，只读，可被 `--profile` 替换） |
 | `references/output-contract.md` | 产出物格式契约：小节标题、字段分隔符、索引 schema、空卡片骨架 |
 | `references/workflow-guide.md` | 工作流细化：数据流顺序、用户类型判定、分批阈值、写入确认、排除规则、失败处置 |
 | `references/profile-spec.md` | 档案 schema、替换方式、缺字段占位规则 |
@@ -86,6 +102,7 @@ author: 同志
 
 ## 注意事项
 
+- **背景档案不内置**：档案由触发时询问用户获得，临时 JSON 本轮结束即删；无 `--profile` 时 `profile` 子命令返回缺字段状态而非报错，也不套用任何示例值。
 - **目标项目全程只读**：脚本不向目标项目写入任何文件；输出目录默认落在项目之外，写进项目内部需显式放行。
 - **零第三方依赖**：只用标准库（`json` / `pathlib` / `re` / `argparse` / `hashlib` / `tempfile` / `tomllib` / `configparser`）。不建 requirements.txt，档案与索引统一用 JSON，从根上避免「有 / 无 PyYAML 双解析路径」分叉。解析 pyproject.toml / Pipfile / Cargo.toml 依赖标准库 `tomllib`。
 - **Python ≥ 3.11 为硬前提**：低于此版本启动即报 `E-RUNTIME` 并非零退出（`tomllib` 是 3.11 起进入标准库的）。降级运行不受支持，也不做静默降级。

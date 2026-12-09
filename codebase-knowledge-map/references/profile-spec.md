@@ -6,22 +6,23 @@
 
 ## 默认档案
 
-位置：`../assets/background-profile.json`。内容是山东大学大二工程软件系的 11 门已修课程，全程只读。
+**无默认档案。** 技能包不内置任何用户背景，`assets/background-profile.json` 已移除。每次触发须先按 `SKILL.md` 的「背景档案（触发后先询问）」向用户询问，把答案写成系统临时 JSON 并通过 `--profile` 传给 `profile` / `index` / `check`。未提供时脚本返回空档案（仅 `schema_version`）与全量 `missing_fields`，不报错、不套用示例值。
+
+档案 JSON 形态（仅示意字段结构，取值全部由用户当场提供）：
 
 ```json
 {
   "schema_version": "1.0.0",
   "kind": "student",
-  "school": "山东大学",
-  "major": "工程软件系",
-  "grade": "大二",
-  "completed_courses": ["数学", "线性代数", "大学物理", "工程力学", "数电模电",
-                        "面向对象", "Python", "数据结构与算法", "离散数学", "数据库", "人工智能"],
+  "school": "<用户提供，可选>",
+  "major": "<用户提供，可选>",
+  "grade": "<用户提供，可选>",
+  "completed_courses": ["<用户报告的已修课程名>"],
   "tech_stack": []
 }
 ```
 
-`completed_courses` 必须 11 项齐全，一项不缺。
+`completed_courses` / `tech_stack` 的长度与内容不设默认值；不得要求固定项数，也不得用示例课程名代替用户答案。
 
 ## schema
 
@@ -29,18 +30,19 @@
 |---|---|---|
 | `schema_version` | 是 | 当前契约值 1.0.0；缺失即报 `E-PROFILE-SCHEMA` |
 | `kind` | 是 | `student` 或 `engineer`；决定学习路径粒度 |
-| `completed_courses` | 是 | 字符串数组；学生档案填已修课程名，工程师档案可为空数组 |
-| `tech_stack` | 是 | 字符串数组；工程师档案填已掌握技术栈，学生档案可为空数组 |
-| `school` / `major` / `grade` | 否 | 学生档案的可读元信息，不参与校验 |
+| `completed_courses` | 是 | 字符串数组；学生档案填用户当场提供的已修课程名，工程师档案可为空数组 |
+| `tech_stack` | 是 | 字符串数组；工程师档案填用户当场提供的已掌握技术栈，学生档案可为空数组 |
+| `school` / `major` / `grade` | 否 | 学生档案的可读元信息，不参与校验；由用户提供才写 |
 
 `kind=engineer` 的形态：`completed_courses` 留空数组，用 `tech_stack` 承载已掌握技术栈。此时学习路径允许整行写 `可迁移课程：无`，不会被判为缺失。
 
-## 替换方式
+## 传入方式
 
-用户提供自己的档案文件，经 `--profile <路径>` 传入，作用于 `profile` / `index` / `check` 三个子命令。替换后：
+用户当场提供的背景写成临时 JSON，经 `--profile <路径>` 传入，作用于 `profile` / `index` / `check` 三个子命令。传入后：
 
 - 学习路径的「可迁移课程」与「待补空白」随之改变；
-- 默认档案文件内容不变（脚本对加载前后的 sha256 做比对，不相等即报 `E-PROFILE-MUTATED`）。
+- 脚本对加载前后的 sha256 做比对，不相等即报 `E-PROFILE-MUTATED`；
+- 临时档案只服务本轮生成，交付后删除；下一次触发须重新询问，不复用旧答案。
 
 ## 缺字段规则
 

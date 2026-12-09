@@ -710,14 +710,18 @@ PROFILE_REQUIRED = ("schema_version", "kind", "completed_courses", "tech_stack")
 def load_profile(path=None):
     """加载档案：返回 (payload, sha_before, sha_after, source_label)。
 
-    默认档案全程只读：加载前后 sha256 必须相等（E2 的实现口径）。
+    技能包不内置默认档案；未传 --profile 时返回空档案，由上层按缺字段降级（E3）。
+    传入的档案在本轮内只读：加载前后 sha256 必须相等（E2 的实现口径）。
     """
     import hashlib
 
     target = Path(path).expanduser().resolve(strict=False) if path else DEFAULT_PROFILE_PATH
     if not target.exists():
-        raise KmapError("E-PROFILE-MISSING", f"档案文件不存在：{target}",
-                        "传入存在的 JSON 档案，或去掉 --profile 使用默认档案", EXIT_DATA)
+        if path:
+            raise KmapError("E-PROFILE-MISSING", f"档案文件不存在：{target}",
+                            "检查临时档案路径；本技能须先询问用户生成档案后传 --profile", EXIT_DATA)
+        # 无内置默认档案：返回空档案，由上层按缺字段降级处理
+        return {"schema_version": "1.0.0"}, "", "", "unprovided"
     raw = target.read_bytes()
     sha_before = hashlib.sha256(raw).hexdigest()
     try:

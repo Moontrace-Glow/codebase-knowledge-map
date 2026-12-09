@@ -140,14 +140,14 @@ def build_parser():
     p_entries.set_defaults(func=_cmd_entries)
 
     p_profile = sub.add_parser("profile", help="加载背景档案并检查缺字段")
-    p_profile.add_argument("--profile", default=None, help="替换默认档案的 JSON 文件路径")
+    p_profile.add_argument("--profile", default=None, help="用户背景档案 JSON 路径（临时文件，本轮使用）")
     p_profile.set_defaults(func=_cmd_profile)
 
     p_index = sub.add_parser("index", help="装配 index.json（闭包不通过则不写）")
     p_index.add_argument("pack", help="知识包目录")
     p_index.add_argument("--out", default=None, help="索引输出路径（默认 <pack>/index.json）")
     p_index.add_argument("--overwrite", action="store_true", help="覆盖已有索引")
-    p_index.add_argument("--profile", default=None, help="背景档案路径（写入 index 的 profile 字段）")
+    p_index.add_argument("--profile", default=None, help="用户背景档案临时 JSON（索引只记来源标签，不记路径）")
     p_index.set_defaults(func=_cmd_index)
 
     p_check = sub.add_parser("check", help="全量验收知识包，产出 check-report.json")
@@ -156,7 +156,7 @@ def build_parser():
                          help="目标项目根目录（用于校验所有列出的路径真实存在）")
     p_check.add_argument("--only", default=None,
                          help="只跑指定分组，逗号分隔：cards,overview,path,index,deps,profile,docs")
-    p_check.add_argument("--profile", default=None, help="背景档案路径（课程白名单来源）")
+    p_check.add_argument("--profile", default=None, help="用户背景档案临时 JSON（课程白名单来源）")
     p_check.add_argument("--report", default=None, help="check-report.json 的输出路径")
     p_check.add_argument("--json", action="store_true", help="stdout 输出机器可读 JSON")
     p_check.set_defaults(func=_cmd_check)
