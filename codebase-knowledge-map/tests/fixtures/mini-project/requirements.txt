@@ -1,0 +1,4 @@
+# mini-project 的依赖声明
+# 仅用于回归：验证 deps 能识别 requirements 清单并解析条目名与版本
+colorama>=0.4.6
+tabulate==0.9.0

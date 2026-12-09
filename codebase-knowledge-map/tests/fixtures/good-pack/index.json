@@ -1,0 +1,304 @@
+{
+  "cards": [
+    {
+      "concept": "配置归一化",
+      "difficulty": 2,
+      "evidence": [
+        "pkg_alpha/schema.py"
+      ],
+      "file": "cards/pkg-alpha/01-config-normalization.md",
+      "layer": "基础概念层",
+      "module_id": "pkg-alpha",
+      "prerequisites": [],
+      "related": [
+        {
+          "external": false,
+          "name": "配置结构定义"
+        },
+        {
+          "external": true,
+          "name": "类型转换"
+        }
+      ]
+    },
+    {
+      "concept": "配置结构定义",
+      "difficulty": 3,
+      "evidence": [
+        "pkg_alpha/schema.py"
+      ],
+      "file": "cards/pkg-alpha/02-config-schema.md",
+      "layer": "项目实现层",
+      "module_id": "pkg-alpha",
+      "prerequisites": [],
+      "related": [
+        {
+          "external": false,
+          "name": "配置归一化"
+        },
+        {
+          "external": true,
+          "name": "面向对象建模"
+        }
+      ]
+    },
+    {
+      "concept": "配置加载入口",
+      "difficulty": 3,
+      "evidence": [
+        "pkg_alpha/loader.py"
+      ],
+      "file": "cards/pkg-alpha/03-config-loader.md",
+      "layer": "项目实现层",
+      "module_id": "pkg-alpha",
+      "prerequisites": [
+        "配置归一化"
+      ],
+      "related": [
+        {
+          "external": false,
+          "name": "配置归一化"
+        },
+        {
+          "external": false,
+          "name": "配置结构定义"
+        }
+      ]
+    },
+    {
+      "concept": "步骤清单展开",
+      "difficulty": 3,
+      "evidence": [
+        "pkg_beta/steps.py"
+      ],
+      "file": "cards/pkg-beta/01-step-expansion.md",
+      "layer": "项目实现层",
+      "module_id": "pkg-beta",
+      "prerequisites": [
+        "配置归一化"
+      ],
+      "related": [
+        {
+          "external": false,
+          "name": "配置归一化"
+        },
+        {
+          "external": true,
+          "name": "声明式配置"
+        }
+      ]
+    },
+    {
+      "concept": "运行摘要汇总",
+      "difficulty": 2,
+      "evidence": [
+        "pkg_beta/runner.py"
+      ],
+      "file": "cards/pkg-beta/02-run-summary.md",
+      "layer": "项目实现层",
+      "module_id": "pkg-beta",
+      "prerequisites": [
+        "步骤清单展开"
+      ],
+      "related": [
+        {
+          "external": false,
+          "name": "步骤清单展开"
+        }
+      ]
+    },
+    {
+      "concept": "分层编排",
+      "difficulty": 4,
+      "evidence": [
+        "main.py",
+        "pkg_beta/runner.py"
+      ],
+      "file": "cards/pkg-beta/03-layered-orchestration.md",
+      "layer": "综合应用层",
+      "module_id": "pkg-beta",
+      "prerequisites": [
+        "配置加载入口",
+        "运行摘要汇总"
+      ],
+      "related": [
+        {
+          "external": false,
+          "name": "配置加载入口"
+        },
+        {
+          "external": false,
+          "name": "运行摘要汇总"
+        },
+        {
+          "external": true,
+          "name": "单一职责原则"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "cards": 6,
+    "cards_by_layer": {
+      "基础概念层": 1,
+      "综合应用层": 1,
+      "项目实现层": 4
+    },
+    "cards_by_module": {
+      "pkg-alpha": 3,
+      "pkg-beta": 3
+    },
+    "layers": 3,
+    "modules": 2,
+    "path_items": 6
+  },
+  "coverage": {
+    "batches": [],
+    "discovered_files": 9,
+    "excluded": [],
+    "scanned_bytes": 1589,
+    "scanned_files": 9,
+    "truncated": false,
+    "uncovered": [],
+    "unparsed_files": [
+      {
+        "path": "legacy-notes.txt",
+        "reason": "non_utf8"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "declared_in": "requirements.txt",
+      "name": "colorama",
+      "spec": "colorama >=0.4.6"
+    },
+    {
+      "declared_in": "requirements.txt",
+      "name": "tabulate",
+      "spec": "tabulate ==0.9.0"
+    }
+  ],
+  "dependencies_missing_manifest": false,
+  "entry_points": [
+    {
+      "basis": "被脚本入口声明",
+      "path": "main.py"
+    }
+  ],
+  "facts": {
+    "deps": "facts/facts-deps.json",
+    "entries": "facts/facts-entries.json",
+    "tree": "facts/facts-tree.json"
+  },
+  "generator": "codebase-knowledge-map",
+  "layers": [
+    "基础概念层",
+    "项目实现层",
+    "综合应用层"
+  ],
+  "learning_path": {
+    "file": "learning-path.md",
+    "items": [
+      {
+        "concept": "配置归一化",
+        "courses": [
+          "Python"
+        ],
+        "difficulty": 2,
+        "gap": "无",
+        "order": 1,
+        "prerequisites": []
+      },
+      {
+        "concept": "配置结构定义",
+        "courses": [
+          "面向对象"
+        ],
+        "difficulty": 3,
+        "gap": "无",
+        "order": 2,
+        "prerequisites": []
+      },
+      {
+        "concept": "配置加载入口",
+        "courses": [
+          "Python"
+        ],
+        "difficulty": 3,
+        "gap": "无",
+        "order": 3,
+        "prerequisites": [
+          "配置归一化"
+        ]
+      },
+      {
+        "concept": "步骤清单展开",
+        "courses": [
+          "数据结构与算法"
+        ],
+        "difficulty": 3,
+        "gap": "查表式分发的可读性取舍尚无课程覆盖，需在阅读中自行积累",
+        "order": 4,
+        "prerequisites": [
+          "配置归一化"
+        ]
+      },
+      {
+        "concept": "运行摘要汇总",
+        "courses": [
+          "Python"
+        ],
+        "difficulty": 2,
+        "gap": "无",
+        "order": 5,
+        "prerequisites": [
+          "步骤清单展开"
+        ]
+      },
+      {
+        "concept": "分层编排",
+        "courses": [
+          "面向对象"
+        ],
+        "difficulty": 4,
+        "gap": "跨层依赖方向与接口稳定性判断缺少课程支撑，需结合多个项目对比",
+        "order": 6,
+        "prerequisites": [
+          "配置加载入口",
+          "运行摘要汇总"
+        ]
+      }
+    ],
+    "key_difficulties": [
+      "分层编排"
+    ]
+  },
+  "modules": [
+    {
+      "card_count": 3,
+      "dir": "cards/pkg-alpha",
+      "id": "pkg-alpha",
+      "name": "配置装配模块"
+    },
+    {
+      "card_count": 3,
+      "dir": "cards/pkg-beta",
+      "id": "pkg-beta",
+      "name": "执行编排模块"
+    }
+  ],
+  "project": {
+    "name": "mini-project",
+    "profile": "default",
+    "profile_label": "默认档案",
+    "user_kind": "student"
+  },
+  "schema_version": "1.0.0",
+  "trim": {
+    "applied": false,
+    "cap": 60,
+    "dropped_cards": 0,
+    "dropped_modules": []
+  }
+}
