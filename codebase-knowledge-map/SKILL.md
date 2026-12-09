@@ -5,7 +5,7 @@ description_zh: "把本地多文件代码项目转化为结构化知识包：项
 description_en: "Convert a local multi-file code project into a structured knowledge pack: project overview, per-module knowledge cards, a learning path with prerequisites plus a key-difficulty list, and a machine-readable index JSON. Trigger when the user points at a readable local multi-file project directory and asks to understand its overall framework, get an onboarding map, turn it into reviewable knowledge cards, or asks which gaps to fill first. Do not trigger for: explaining or fixing a code snippet, writing README or API docs, code review or security audit, performance tuning or refactoring, generic API or concept Q&A, plain file or LOC counting, or a single-file target."
 display_name: 项目代码知识化
 display_name_en: Codebase Knowledge Map
-version: 1.0.0
+version: 1.0.1
 author: anonymous
 ---
 
