@@ -242,37 +242,47 @@ def _materialize(root, files):
 
 
 def run_selftest(fixtures_dir=None):
-    """跑 tests/fixtures/manifest.json 的全部用例。
+    """跑自测夹具的全部用例；夹具默认收在 tests/fixtures.json 单文件包中。
 
-    每个用例必须显式携带 project 字段（项目根相对路径），由本函数解析为绝对
-    路径后传给 check —— good-pack 的卡片路径因此能被真实解析，不会因
-    「路径不可解析」被误判失败。
+    解包后每个用例必须显式携带 project 字段（项目根相对路径），由本函数解析
+    为绝对路径后传给 check —— good-pack 的卡片路径因此能被真实解析。
+    兼容旧的 tests/fixtures/ 目录布局。
     """
-    fx = Path(fixtures_dir).expanduser().resolve() if fixtures_dir else SKILL_ROOT / "tests" / "fixtures"
-    manifest_path = fx / "manifest.json"
-    if not manifest_path.exists():
-        raise KmapError("E-FIXTURES-MISSING", f"找不到用例清单：{manifest_path}",
-                        "确认 --fixtures 指向含 manifest.json 的目录", EXIT_DATA)
-    manifest = load_json(manifest_path, "manifest")
-    profile_path = fx / "profile.json"
-    if not profile_path.exists():
-        raise KmapError("E-FIXTURES-PROFILE", f"找不到自测档案：{profile_path}",
-                        "补写 tests/fixtures/profile.json（仅自测用，非运行时默认档案）", EXIT_DATA)
-    cases = manifest.get("cases")
-    if not isinstance(cases, list) or not cases:
-        raise KmapError("E-FIXTURES-SCHEMA", f"{manifest_path} 的 cases 为空或不是数组",
-                        "每个用例至少含 id / type / pack / project / expect_exit / expect_codes",
-                        EXIT_DATA)
-
-    negatives_path = fx / "negative-cases.json"
-    negatives = {}
-    if negatives_path.exists():
-        for item in load_json(negatives_path, "negative-cases").get("cases", []):
-            negatives[item["id"]] = item
+    fx = Path(fixtures_dir).expanduser().resolve() if fixtures_dir else SKILL_ROOT / "tests"
+    bundle_path = None
+    if not (fx / "manifest.json").exists():
+        bundle = fx / "fixtures.json"
+        legacy = fx / "fixtures"
+        if bundle.exists():
+            bundle_path = bundle
+        elif (legacy / "manifest.json").exists():
+            fx = legacy
+        else:
+            raise KmapError("E-FIXTURES-MISSING", f"找不到夹具包或用例清单：{fx}",
+                            "确认 --fixtures 指向含 fixtures.json 或 manifest.json 的目录", EXIT_DATA)
+    fx_label = str(bundle_path or fx)
 
     results, failures = [], []
     with tempfile.TemporaryDirectory(prefix="kmap-selftest-") as td:
         workspace = Path(td)
+        if bundle_path:
+            fx = _unpack_fixtures(bundle_path, workspace / "fixtures")
+        manifest_path = fx / "manifest.json"
+        manifest = load_json(manifest_path, "manifest")
+        profile_path = fx / "profile.json"
+        if not profile_path.exists():
+            raise KmapError("E-FIXTURES-PROFILE", f"找不到自测档案：{profile_path}",
+                            "补写夹具包中的 profile.json（仅自测用，非运行时默认档案）", EXIT_DATA)
+        cases = manifest.get("cases")
+        if not isinstance(cases, list) or not cases:
+            raise KmapError("E-FIXTURES-SCHEMA", f"{manifest_path} 的 cases 为空或不是数组",
+                            "每个用例至少含 id / type / pack / project / expect_exit / expect_codes",
+                            EXIT_DATA)
+        negatives = {}
+        negatives_path = fx / "negative-cases.json"
+        if negatives_path.exists():
+            for item in load_json(negatives_path, "negative-cases").get("cases", []):
+                negatives[item["id"]] = item
         # 先物化所有基线包（good-pack 与 mini-project 由 disk 提供 → 复制到临时区，
         # 使负例可以在副本上做定点破坏，不污染仓库内 fixtures）
         for case in cases:
@@ -311,7 +321,7 @@ def run_selftest(fixtures_dir=None):
                     if not src.is_dir():
                         raise KmapError("E-FIXTURES-PACK",
                                         f"用例 {case_id} 的基线包不存在：{src}",
-                                        "补写 tests/fixtures/<基线包>/ 或修正 pack 字段",
+                                        "补写夹具包中的 <基线包>/ 或修正 pack 字段",
                                         EXIT_DATA)
                     _copy_tree(src, pack_dst)
                     row["base"] = pack_src_id
@@ -348,13 +358,38 @@ def run_selftest(fixtures_dir=None):
     total = len(results)
     passed = total - len(failures)
     report = {
-        "fixtures": str(fx),
+        "fixtures": fx_label,
         "total": total,
         "passed": passed,
         "failed": len(failures),
         "cases": results,
     }
     return (EXIT_OK if not failures else EXIT_FAIL), report
+
+
+def _unpack_fixtures(bundle_path, target_dir):
+    """把 tests/fixtures.json 单文件夹具包解包到临时目录，返回解包根目录。"""
+    import base64
+
+    data = load_json(bundle_path, "fixtures-bundle")
+    files = data.get("files")
+    if not isinstance(files, dict) or not files:
+        raise KmapError("E-FIXTURES-BUNDLE", f"夹具包缺少 files：{bundle_path}",
+                        "重新生成 tests/fixtures.json", EXIT_DATA)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for rel, encoded in files.items():
+        rel_path = Path(rel)
+        if rel_path.is_absolute() or ".." in rel_path.parts:
+            raise KmapError("E-FIXTURES-BUNDLE", f"夹具路径非法：{rel}",
+                            "夹具包内路径必须是相对 POSIX 路径", EXIT_DATA)
+        dest = target_dir / rel_path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            dest.write_bytes(base64.b64decode(encoded, validate=True))
+        except Exception as e:
+            raise KmapError("E-FIXTURES-BUNDLE", f"夹具 {rel} 解码失败：{e}",
+                            "重新生成 tests/fixtures.json", EXIT_DATA)
+    return target_dir
 
 
 def _copy_tree(src, dst):

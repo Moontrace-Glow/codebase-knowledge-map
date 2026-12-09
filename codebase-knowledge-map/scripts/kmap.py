@@ -162,7 +162,7 @@ def build_parser():
     p_check.set_defaults(func=_cmd_check)
 
     p_self = sub.add_parser("selftest", help="跑负例自测（每个用例自带 --project 语义）")
-    p_self.add_argument("--fixtures", default=None, help="用例目录（默认 <skill>/tests/fixtures）")
+    p_self.add_argument("--fixtures", default=None, help="夹具包或用例目录（默认 <skill>/tests/fixtures.json）")
     p_self.add_argument("--json", action="store_true", help="额外输出机器可读 JSON")
     p_self.set_defaults(func=_cmd_selftest)
 

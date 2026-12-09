@@ -99,9 +99,7 @@ author: anonymous
 | `scripts/kmap_facts.py` | `scan` / `deps` / `entries` / `profile` 四个事实采集子命令 |
 | `scripts/kmap_index.py` | 格式契约解析器 + `index` 子命令（索引装配与双向一致校验） |
 | `scripts/kmap_check.py` | `check` / `selftest` 子命令（全量验收 + 负例自测） |
-| `tests/fixtures/manifest.json` | 自测用例清单，每个用例显式声明 `project` 项目根 |
-| `tests/fixtures/negative-cases.json` | 负例的定点破坏定义（不占 md 文档预算） |
-| `tests/fixtures/profile.json` | 自测专用档案（通用课程名），非运行时默认档案 |
+| `tests/fixtures.json` | 自测夹具单文件包（路径 + base64）；解包后含用例清单、负例定义与自测专用档案，非运行时默认档案 |
 
 ## 注意事项
 
