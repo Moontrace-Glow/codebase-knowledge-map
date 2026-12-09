@@ -3,6 +3,8 @@ name: codebase-knowledge-map
 description: "Convert a local multi-file code project into a structured knowledge pack: project overview, per-module knowledge cards, a learning path with prerequisites plus a key-difficulty list, and a machine-readable index JSON. Trigger when the user points at a readable local multi-file project directory and asks to understand its overall framework, get an onboarding map, turn it into reviewable knowledge cards, or asks which gaps to fill first. Do not trigger for: explaining or fixing a code snippet, writing README or API docs, code review or security audit, performance tuning or refactoring, generic API or concept Q&A, plain file or LOC counting, or a single-file target."
 description_zh: "把本地多文件代码项目转化为结构化知识包：项目总览、按模块组织的知识卡片、含先修顺序与重点难点的学习路径、机器可读索引 JSON。触发：用户指向一个可读的本地多文件项目目录，要求梳理整体框架、要一份上手地图、整理成可复习的知识卡片，或问先补哪些空白。不触发：局部代码讲解或修 bug、写 README 或接口文档、代码审查与安全审计、性能优化与重构、通用接口或概念问答、单纯统计文件数或行数、目标是单个文件。"
 description_en: "Convert a local multi-file code project into a structured knowledge pack: project overview, per-module knowledge cards, a learning path with prerequisites plus a key-difficulty list, and a machine-readable index JSON. Trigger when the user points at a readable local multi-file project directory and asks to understand its overall framework, get an onboarding map, turn it into reviewable knowledge cards, or asks which gaps to fill first. Do not trigger for: explaining or fixing a code snippet, writing README or API docs, code review or security audit, performance tuning or refactoring, generic API or concept Q&A, plain file or LOC counting, or a single-file target."
+display_name: 项目代码知识化
+display_name_en: Codebase Knowledge Map
 version: 1.0.0
 author: anonymous
 ---
